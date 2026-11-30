@@ -3,10 +3,13 @@
     ViewData["Title"] = "Projects";
     }
 
-    <h1 class="h3 mb-3">Welcome, @User.Identity?.Name</h1>
-    <p class="text-muted">@Model.TotalCount project(s)</p>
-
-    <a asp-controller="Projects" asp-action="Create" class="btn btn-primary mb-3">New project</a>
+    <div class="page-head">
+        <div>
+            <h1>Welcome back, @User.Identity?.Name</h1>
+            <p class="sub">@Model.TotalCount project(s)</p>
+        </div>
+        <a asp-controller="Projects" asp-action="Create" class="btn btn-brand">+ New project</a>
+    </div>
 
     @if (TempData["Error"] is string error)
 {
@@ -15,31 +18,34 @@
 
     @if (!Model.Items.Any())
 {
-    <p>No projects yet.</p>
+    <div class="surface empty-state">
+        <div class="big">📋</div>
+        <h5 class="mt-2">No projects yet</h5>
+        <p>Create your first project to start tracking tasks.</p>
+        <a asp-controller="Projects" asp-action="Create" class="btn btn-brand">Create a project</a>
+    </div>
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr><th>Name</th><th>Description</th><th>Tasks</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var p in Model.Items)
+    <div class="row g-3">
+        @foreach (var p in Model.Items)
         {
-            <tr>
-                <td><a asp-controller="Projects" asp-action="Details" asp-route-id="@p.Id">@p.Name</a></td>
-                <td>@p.Description</td>
-                <td>@p.TaskCount</td>
-            </tr>
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="surface project-card" asp-controller="Projects" asp-action="Details" asp-route-id="@p.Id">
+                <div class="avatar">@(string.IsNullOrEmpty(p.Name) ? "?" : p.Name.Substring(0, 1).ToUpper())</div>
+                <h3>@p.Name</h3>
+                <p>@(string.IsNullOrWhiteSpace(p.Description) ? "No description" : p.Description)</p>
+                <span class="count-chip">@p.TaskCount task@(p.TaskCount == 1 ? "" : "s")</span>
+            </a>
+        </div>
         }
-        </tbody>
-    </table>
+    </div>
 }
 
     @if (Model.TotalPages > 1)
 {
-    <nav>
-        <ul class="pagination">
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
             <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
                 <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)">Previous</a>
             </li>

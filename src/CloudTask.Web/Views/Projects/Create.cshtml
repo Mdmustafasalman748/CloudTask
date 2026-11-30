@@ -3,24 +3,29 @@
     ViewData["Title"] = "New project";
 }
 
-<h1 class="h3 mb-3">New project</h1>
+<div class="auth-wrap" style="max-width:560px;">
+    <div class="surface auth-card">
+        <h1>New project</h1>
+        <p class="text-muted mb-4">Give it a name and an optional description.</p>
 
-<form asp-action="Create" method="post" class="col-md-6">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-brand">Create project</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-link text-muted">Cancel</a>
+        </form>
     </div>
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Create</button>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-link">Cancel</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

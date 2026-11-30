@@ -1,10 +1,19 @@
-@model CloudTask.Web.Controllers.ProjectDetailsViewModel
+﻿@model CloudTask.Web.Controllers.ProjectDetailsViewModel
 @{
     ViewData["Title"] = Model.Project.Name;
+    var total = Model.Tasks.Count;
+    var done = Model.Tasks.Count(t => t.Status == "Done");
+    var inProgress = Model.Tasks.Count(t => t.Status == "InProgress");
+    var pct = total == 0 ? 0 : done * 100 / total;
 }
 
-<h1 class="h3">@Model.Project.Name</h1>
-<p class="text-muted">@Model.Project.Description</p>
+<div class="page-head">
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="text-muted small">&larr; All projects</a>
+        <h1 class="mt-1">@Model.Project.Name</h1>
+        <p class="sub">@(string.IsNullOrWhiteSpace(Model.Project.Description) ? "No description" : Model.Project.Description)</p>
+    </div>
+</div>
 
 @if (TempData["Error"] is string error)
 {
@@ -17,64 +26,77 @@
 }
 else
 {
-<form asp-action="AddTask" asp-route-id="@Model.Project.Id" method="post" class="row g-2 mb-4">
-    <div class="col-md-6">
-        <input name="title" class="form-control" placeholder="New task title" required maxlength="200" />
+<div class="surface p-3 mb-3">
+    <div class="d-flex justify-content-between mb-2">
+        <strong>Progress</strong>
+        <span class="text-muted">@done of @total done &middot; @inProgress in progress</span>
     </div>
-    <div class="col-md-3">
-        <select name="priority" class="form-select">
-            <option>Low</option>
-            <option selected>Medium</option>
-            <option>High</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <button type="submit" class="btn btn-primary">Add task</button>
-    </div>
-</form>
+    <div class="progress-thin"><span style="width:@(pct)%"></span></div>
+</div>
 
-if (!Model.Tasks.Any())
+<div class="surface p-3 mb-3">
+    <form asp-action="AddTask" asp-route-id="@Model.Project.Id" method="post" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input name="title" class="form-control" placeholder="What needs to be done?" required maxlength="200" />
+        </div>
+        <div class="col-md-3">
+            <select name="priority" class="form-select">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-brand">Add task</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Tasks.Any())
     {
-<p>No tasks yet.</p>
+<div class="surface empty-state">
+    <div class="big">✅</div>
+    <p class="mb-0">No tasks yet. Add your first one above.</p>
+</div>
     }
     else
     {
-<table class="table align-middle">
-    <thead>
-        <tr><th>Title</th><th>Priority</th><th>Status</th><th></th></tr>
-    </thead>
-    <tbody>
-        @foreach (var t in Model.Tasks)
-            {
-        <tr>
-            <td>@t.Title</td>
-            <td>@t.Priority</td>
-            <td>@t.Status</td>
-            <td>
-                @if (t.Status == "Todo")
-                        {
-                <form asp-action="TaskAction" method="post" class="d-inline">
-                    <input type="hidden" name="id" value="@Model.Project.Id" />
-                    <input type="hidden" name="taskId" value="@t.Id" />
-                    <input type="hidden" name="action" value="start" />
-                    <button class="btn btn-sm btn-outline-primary">Start</button>
-                </form>
-                        }
-                @if (t.Status != "Done")
-                        {
-                <form asp-action="TaskAction" method="post" class="d-inline">
-                    <input type="hidden" name="id" value="@Model.Project.Id" />
-                    <input type="hidden" name="taskId" value="@t.Id" />
-                    <input type="hidden" name="action" value="complete" />
-                    <button class="btn btn-sm btn-outline-success">Complete</button>
-                </form>
-                        }
-            </td>
-        </tr>
-            }
-    </tbody>
-</table>
+<div class="surface overflow-hidden">
+    <table class="table task-table align-middle">
+        <thead>
+            <tr><th>Task</th><th>Priority</th><th>Status</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.Tasks)
+                {
+            <tr>
+                <td><span class="task-title @(t.Status == "Done" ? "done" : "")">@t.Title</span></td>
+                <td><span class="pill prio-@t.Priority.ToLower()">@t.Priority</span></td>
+                <td><span class="pill pill-@t.Status.ToLower()">@(t.Status == "InProgress" ? "In progress" : t.Status)</span></td>
+                <td class="text-end">
+                    @if (t.Status == "Todo")
+                            {
+                    <form asp-action="TaskAction" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@Model.Project.Id" />
+                        <input type="hidden" name="taskId" value="@t.Id" />
+                        <input type="hidden" name="action" value="start" />
+                        <button class="btn btn-sm btn-soft">Start</button>
+                    </form>
+                            }
+                    @if (t.Status != "Done")
+                            {
+                    <form asp-action="TaskAction" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@Model.Project.Id" />
+                        <input type="hidden" name="taskId" value="@t.Id" />
+                        <input type="hidden" name="action" value="complete" />
+                        <button class="btn btn-sm btn-outline-success">Complete</button>
+                    </form>
+                            }
+                </td>
+            </tr>
+                }
+        </tbody>
+    </table>
+</div>
     }
 }
-
-<a asp-controller="Home" asp-action="Index">Back to projects</a>
