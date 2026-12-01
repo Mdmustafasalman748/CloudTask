@@ -10,10 +10,12 @@ namespace CloudTask.Web.Services;
 public class ApiClient
 {
     private readonly HttpClient _http;
+    private readonly ILogger<ApiClient> _logger;
 
-    public ApiClient(HttpClient http)
+    public ApiClient(HttpClient http, ILogger<ApiClient> logger)
     {
         _http = http;
+        _logger = logger;
     }
 
     // Returns null for wrong credentials; throws InvalidOperationException if the API is down
@@ -136,8 +138,12 @@ public class ApiClient
         {
             return await _http.SendAsync(request);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
+            // Shows the exact address and reason in the Web console, so you can see why
+            _logger.LogWarning(ex, "API call failed: {Method} {BaseAddress}{Url}",
+                method, _http.BaseAddress, url);
+
             return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
             {
                 Content = new StringContent(

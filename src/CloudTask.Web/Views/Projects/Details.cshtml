@@ -2,9 +2,10 @@
 @{
     ViewData["Title"] = Model.Project.Name;
     var total = Model.Tasks.Count;
-    var done = Model.Tasks.Count(t => t.Status == "Done");
-    var inProgress = Model.Tasks.Count(t => t.Status == "InProgress");
+    var done = Model.Tasks.Count(x => x.Status == "Done");
+    var inProgress = Model.Tasks.Count(x => x.Status == "InProgress");
     var pct = total == 0 ? 0 : done * 100 / total;
+    var errorMessage = TempData["Error"] as string;
 }
 
 <div class="page-head">
@@ -15,9 +16,9 @@
     </div>
 </div>
 
-@if (TempData["Error"] is string error)
+@if (!string.IsNullOrEmpty(errorMessage))
 {
-<div class="alert alert-danger">@error</div>
+<div class="alert alert-danger">@errorMessage</div>
 }
 
 @if (!Model.TasksVisible)
@@ -55,7 +56,6 @@ else
 @if (!Model.Tasks.Any())
     {
 <div class="surface empty-state">
-    <div class="big">✅</div>
     <p class="mb-0">No tasks yet. Add your first one above.</p>
 </div>
     }
@@ -67,34 +67,35 @@ else
             <tr><th>Task</th><th>Priority</th><th>Status</th><th class="text-end">Actions</th></tr>
         </thead>
         <tbody>
-            @foreach (var t in Model.Tasks)
-                {
+            @foreach (var task in Model.Tasks)
+                    {
+                        var statusLabel = task.Status == "InProgress" ? "In progress" : task.Status;
             <tr>
-                <td><span class="task-title @(t.Status == "Done" ? "done" : "")">@t.Title</span></td>
-                <td><span class="pill prio-@t.Priority.ToLower()">@t.Priority</span></td>
-                <td><span class="pill pill-@t.Status.ToLower()">@(t.Status == "InProgress" ? "In progress" : t.Status)</span></td>
+                <td><span class="task-title @(task.Status == "Done" ? "done" : "")">@task.Title</span></td>
+                <td><span class="pill prio-@task.Priority.ToLower()">@task.Priority</span></td>
+                <td><span class="pill pill-@task.Status.ToLower()">@statusLabel</span></td>
                 <td class="text-end">
-                    @if (t.Status == "Todo")
-                            {
+                    @if (task.Status == "Todo")
+                                {
                     <form asp-action="TaskAction" method="post" class="d-inline">
                         <input type="hidden" name="id" value="@Model.Project.Id" />
-                        <input type="hidden" name="taskId" value="@t.Id" />
+                        <input type="hidden" name="taskId" value="@task.Id" />
                         <input type="hidden" name="action" value="start" />
                         <button class="btn btn-sm btn-soft">Start</button>
                     </form>
-                            }
-                    @if (t.Status != "Done")
-                            {
+                                }
+                    @if (task.Status != "Done")
+                                {
                     <form asp-action="TaskAction" method="post" class="d-inline">
                         <input type="hidden" name="id" value="@Model.Project.Id" />
-                        <input type="hidden" name="taskId" value="@t.Id" />
+                        <input type="hidden" name="taskId" value="@task.Id" />
                         <input type="hidden" name="action" value="complete" />
                         <button class="btn btn-sm btn-outline-success">Complete</button>
                     </form>
-                            }
+                                }
                 </td>
             </tr>
-                }
+                    }
         </tbody>
     </table>
 </div>
